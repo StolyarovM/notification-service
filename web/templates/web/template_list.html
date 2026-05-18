@@ -1,0 +1,67 @@
+{% extends 'web/base.html' %}
+
+{% block title %}Шаблоны — NotifyPro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 style="font-weight: 700;"><i class="bi bi-file-text"></i> Шаблоны</h2>
+    <a href="{% url 'web:template-create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Новый шаблон
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <select name="channel" class="form-select">
+                    <option value="">Все каналы</option>
+                    <option value="email" {% if current_channel == 'email' %}selected{% endif %}>📧 Email</option>
+                    <option value="telegram" {% if current_channel == 'telegram' %}selected{% endif %}>📱 Telegram</option>
+                    <option value="sms" {% if current_channel == 'sms' %}selected{% endif %}>💬 SMS</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-filter"></i> Фильтр</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for t in templates %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h5 style="font-weight: 700;">{{ t.name }}</h5>
+                    <span class="badge" style="background: var(--accent-light); color: var(--accent);">
+                        {{ t.get_channel_display }}
+                    </span>
+                </div>
+                {% if t.subject_template %}
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 8px;">
+                    <strong>Тема:</strong> {{ t.subject_template|truncatechars:50 }}
+                </p>
+                {% endif %}
+                <p style="color: var(--text-muted); font-size: 0.85rem;">
+                    {{ t.body_template|truncatechars:100 }}
+                </p>
+                <small style="color: var(--text-muted);">Создан: {{ t.created_at|date:"d.m.Y" }}</small>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body empty-state">
+                <i class="bi bi-file-earmark-text"></i>
+                <h4>Нет шаблонов</h4>
+                <p>Создайте шаблоны для быстрой отправки уведомлений</p>
+                <a href="{% url 'web:template-create' %}" class="btn btn-primary">Создать шаблон</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

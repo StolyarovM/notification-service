@@ -1,0 +1,78 @@
+{% extends 'web/base.html' %}
+
+{% block title %}Создать уведомление — NotifyPro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 style="font-weight: 700; margin-bottom: 24px;">
+                    <i class="bi bi-plus-circle"></i> Новое уведомление
+                </h2>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Канал отправки *</label>
+                        <select name="channel" class="form-select" required>
+                            <option value="">Выберите канал...</option>
+                            <option value="email">📧 Email</option>
+                            <option value="telegram">📱 Telegram</option>
+                            <option value="sms">💬 SMS</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Шаблон</label>
+                        <select name="template" class="form-select">
+                            <option value="">Без шаблона</option>
+                            {% for t in templates %}
+                            <option value="{{ t.id }}">{{ t.name }} ({{ t.get_channel_display }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Получатель *</label>
+                        <input type="text" name="recipient" class="form-control" required 
+                               placeholder="email@example.com / Chat ID / +79001234567">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Тема</label>
+                        <input type="text" name="subject" class="form-control" 
+                               placeholder="Для Email уведомлений">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Сообщение *</label>
+                        <textarea name="body" class="form-control" rows="5" required 
+                                  placeholder="Текст уведомления..."></textarea>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Приоритет</label>
+                        <select name="priority" class="form-select">
+                            <option value="low">🟢 Низкий</option>
+                            <option value="medium" selected>🟡 Средний</option>
+                            <option value="high">🟠 Высокий</option>
+                            <option value="urgent">🔴 Срочный</option>
+                        </select>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Отправить
+                        </button>
+                        <a href="{% url 'web:notification-list' %}" class="btn btn-outline-secondary">
+                            Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

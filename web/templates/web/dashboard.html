@@ -1,0 +1,127 @@
+{% extends 'web/base.html' %}
+
+{% block title %}Дашборд — NotifyPro{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card primary">
+            <div class="stat-value">{{ total_notifications }}</div>
+            <div class="stat-label">Всего уведомлений</div>
+            <i class="bi bi-bell stat-icon"></i>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card success">
+            <div class="stat-value">{{ today_notifications }}</div>
+            <div class="stat-label">За сегодня</div>
+            <i class="bi bi-calendar-check stat-icon"></i>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card warning">
+            <div class="stat-value">{{ status_stats.pending|default:0 }}</div>
+            <div class="stat-label">Ожидают отправки</div>
+            <i class="bi bi-hourglass-split stat-icon"></i>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card danger">
+            <div class="stat-value">{{ status_stats.failed|default:0 }}</div>
+            <div class="stat-label">С ошибками</div>
+            <i class="bi bi-exclamation-triangle stat-icon"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-pie-chart"></i> Статистика по каналам</h5>
+                <div class="row text-center mt-3">
+                    <div class="col-4">
+                        <div style="font-size: 2rem; font-weight: 800; color: var(--accent);">{{ channel_stats.email|default:0 }}</div>
+                        <span class="badge" style="background: var(--accent-light); color: var(--accent);">📧 Email</span>
+                    </div>
+                    <div class="col-4">
+                        <div style="font-size: 2rem; font-weight: 800; color: #0284c7;">{{ channel_stats.telegram|default:0 }}</div>
+                        <span class="badge" style="background: #dbeafe; color: #0284c7;">📱 Telegram</span>
+                    </div>
+                    <div class="col-4">
+                        <div style="font-size: 2rem; font-weight: 800; color: #059669;">{{ channel_stats.sms|default:0 }}</div>
+                        <span class="badge" style="background: #d1fae5; color: #059669;">💬 SMS</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">⚡ Быстрые действия</h5>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'web:notification-create' %}" class="btn btn-primary">
+                        <i class="bi bi-send"></i> Отправить уведомление
+                    </a>
+                    <a href="{% url 'web:template-create' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-plus-square"></i> Новый шаблон
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-clock-history"></i> Последние уведомления</h5>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Канал</th>
+                        <th>Получатель</th>
+                        <th>Статус</th>
+                        <th>Приоритет</th>
+                        <th>Время</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for n in recent_notifications %}
+                    <tr>
+                        <td><strong>#{{ n.id }}</strong></td>
+                        <td>
+                            {% if n.channel == 'email' %}📧 Email
+                            {% elif n.channel == 'telegram' %}📱 Telegram
+                            {% else %}💬 SMS{% endif %}
+                        </td>
+                        <td>{{ n.recipient|truncatechars:28 }}</td>
+                        <td><span class="status-badge status-{{ n.status }}">{{ n.get_status_display }}</span></td>
+                        <td>
+                            {% if n.priority == 'urgent' %}<span class="badge bg-danger">Срочно</span>
+                            {% elif n.priority == 'high' %}<span class="badge bg-warning text-dark">Высокий</span>
+                            {% else %}<span class="badge bg-light text-dark">Обычный</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ n.created_at|date:"d.m H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="bi bi-inbox"></i>
+                                <h4>Нет уведомлений</h4>
+                                <p>Создайте первое уведомление, чтобы начать работу</p>
+                                <a href="{% url 'web:notification-create' %}" class="btn btn-primary">Создать уведомление</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
